@@ -11,157 +11,234 @@ st.set_page_config(
 )
 
 st.title("🌱 RuralRise AI")
-st.subheader("Rural Job Opportunity Finder")
-st.write("Discover jobs. Connect people. Create rural employment.")
+st.subheader("AI-Powered Rural Job Opportunity Finder")
+st.write("Connecting rural people with employment opportunities through Machine Learning, Robotics and Networking.")
 
-st.info("SDG 1 - No Poverty | ML + Robotics + Networking")
+# Illustrative demo job dataset
+jobs = [
+    {
+        "Job": "Agriculture Drone Assistant",
+        "Sector": "Robotics",
+        "Location": "Kovilpatti",
+        "Skills": "agriculture drone operation technology spraying field work",
+        "Education": "10th 12th diploma",
+        "Salary": "₹12,000–₹18,000/month"
+    },
+    {
+        "Job": "Agri-Robot Operator",
+        "Sector": "Robotics",
+        "Location": "Sivakasi",
+        "Skills": "robotics machine operation agriculture maintenance technical",
+        "Education": "12th diploma ITI",
+        "Salary": "₹15,000–₹22,000/month"
+    },
+    {
+        "Job": "Machine Maintenance Assistant",
+        "Sector": "Robotics",
+        "Location": "Virudhunagar",
+        "Skills": "machine repair electrical mechanical maintenance tools",
+        "Education": "ITI diploma",
+        "Salary": "₹13,000–₹20,000/month"
+    },
+    {
+        "Job": "Rural Network Technician",
+        "Sector": "Networking",
+        "Location": "Kovilpatti",
+        "Skills": "networking internet wifi router computer troubleshooting",
+        "Education": "12th diploma",
+        "Salary": "₹12,000–₹20,000/month"
+    },
+    {
+        "Job": "Wi-Fi Installation Assistant",
+        "Sector": "Networking",
+        "Location": "Sivakasi",
+        "Skills": "wifi router installation internet networking cables",
+        "Education": "10th 12th ITI",
+        "Salary": "₹10,000–₹16,000/month"
+    },
+    {
+        "Job": "Digital Service Centre Operator",
+        "Sector": "Networking",
+        "Location": "Virudhunagar",
+        "Skills": "computer typing internet communication digital services",
+        "Education": "10th 12th",
+        "Salary": "₹10,000–₹15,000/month"
+    },
+    {
+        "Job": "Food Processing Assistant",
+        "Sector": "Agriculture",
+        "Location": "Kovilpatti",
+        "Skills": "food processing packaging agriculture quality control",
+        "Education": "10th 12th",
+        "Salary": "₹10,000–₹16,000/month"
+    },
+    {
+        "Job": "Sorting and Packaging Operator",
+        "Sector": "Manufacturing",
+        "Location": "Sivakasi",
+        "Skills": "sorting packaging quality checking machine operation",
+        "Education": "10th 12th",
+        "Salary": "₹11,000–₹17,000/month"
+    },
+    {
+        "Job": "Dairy Farm Assistant",
+        "Sector": "Agriculture",
+        "Location": "Virudhunagar",
+        "Skills": "dairy farming animal care milk production agriculture",
+        "Education": "10th 12th",
+        "Salary": "₹9,000–₹14,000/month"
+    }
+]
 
-jobs = pd.DataFrame([
-    ["Agricultural Worker", "Agriculture", "farming harvesting irrigation", 12000, "Kovilpatti"],
-    ["Food Processing Worker", "Food Processing", "food packing processing quality", 11000, "Sivakasi"],
-    ["Robot Operator", "Robotics", "robot machine operation maintenance", 18000, "Virudhunagar"],
-    ["Machine Repair Assistant", "Robotics", "mechanical tools repair motors", 15000, "Sivakasi"],
-    ["Network Technician", "Networking", "wifi internet router cable network", 15000, "Kovilpatti"],
-    ["Digital Service Operator", "Digital Services", "computer typing online services", 13000, "Virudhunagar"],
-    ["Delivery Associate", "Logistics", "delivery driving communication", 12000, "Sivakasi"],
-    ["Tailoring Assistant", "Manufacturing", "tailoring stitching sewing garments", 10000, "Kovilpatti"],
-    ["Agricultural Sorting Operator", "Agriculture", "sorting grading vegetables fruits", 12000, "Virudhunagar"]
-], columns=[
-    "Job", "Sector", "Skills", "Salary", "Location"
-])
+df = pd.DataFrame(jobs)
 
-st.sidebar.header("Worker Profile")
+st.divider()
+st.header("👤 Enter Person Details")
+st.write("Provide the person's details to discover suitable employment opportunities.")
 
-name = st.sidebar.text_input("Your name")
-village = st.sidebar.text_input("Your village", "Kovilpatti")
-skills = st.sidebar.text_area(
-    "Your skills",
-    "farming, computer, communication"
-)
+with st.form("person_details"):
+    name = st.text_input("Full Name")
+    
+    col1, col2 = st.columns(2)
 
-sector = st.sidebar.selectbox(
-    "Preferred sector",
-    ["All", "Agriculture", "Robotics", "Networking",
-     "Food Processing", "Digital Services",
-     "Manufacturing", "Logistics"]
-)
-
-st.header("🔎 Find Suitable Jobs")
-
-if st.button("Find My Jobs", type="primary"):
-
-    if not skills.strip():
-        st.warning("Please enter your skills.")
-    else:
-        corpus = jobs["Skills"].tolist() + [skills]
-
-        vectorizer = TfidfVectorizer()
-        matrix = vectorizer.fit_transform(corpus)
-
-        scores = cosine_similarity(
-            matrix[-1],
-            matrix[:-1]
-        ).flatten()
-
-        results = jobs.copy()
-        results["Match"] = (scores * 100).round().astype(int)
-
-        if sector != "All":
-            results = results[results["Sector"] == sector]
-
-        results = results.sort_values(
-            "Match", ascending=False
+    with col1:
+        age = st.number_input("Age", min_value=18, max_value=70, value=22)
+        village = st.text_input("Village / Town")
+        education = st.selectbox(
+            "Education",
+            ["10th", "12th", "ITI", "Diploma", "UG Degree", "PG Degree"]
         )
 
-        st.success("Your job recommendations are ready!")
+    with col2:
+        experience = st.selectbox(
+            "Work Experience",
+            ["Fresher", "Less than 1 year", "1–3 years", "More than 3 years"]
+        )
+        preferred_sector = st.selectbox(
+            "Preferred Job Sector",
+            ["Any Sector", "Robotics", "Networking", "Agriculture", "Manufacturing"]
+        )
+        expected_salary = st.selectbox(
+            "Expected Monthly Salary",
+            ["Any Salary", "₹10,000+", "₹15,000+", "₹20,000+"]
+        )
 
-        for _, job in results.head(6).iterrows():
-            with st.container(border=True):
-                st.subheader(job["Job"])
-                st.write("Sector:", job["Sector"])
-                st.write("Location:", job["Location"])
-                st.write("Skills:", job["Skills"])
-                st.metric("Skill Match", f'{job["Match"]}%')
-                st.write(
-                    f'Indicative monthly salary: ₹{job["Salary"]:,}'
-                )
+    skills = st.text_area(
+        "Skills",
+        placeholder="Example: computer, agriculture, machine operation, typing, electrical work"
+    )
 
-                st.caption(
-                    "Demo listing. Verify vacancy and salary with employer."
-                )
+    submitted = st.form_submit_button("🔍 Find Suitable Jobs")
+
+if submitted:
+    if not name.strip() or not village.strip() or not skills.strip():
+        st.warning("Please enter the name, village and skills.")
+    else:
+        st.success(f"Profile created for {name}!")
+
+        st.subheader("📋 Person Profile")
+        st.write(f"**Name:** {name}")
+        st.write(f"**Age:** {age}")
+        st.write(f"**Village:** {village}")
+        st.write(f"**Education:** {education}")
+        st.write(f"**Experience:** {experience}")
+        st.write(f"**Skills:** {skills}")
+
+        # Machine Learning skill matching
+        person_profile = (
+            skills + " " + education + " " + experience
+        ).lower()
+
+        job_profiles = (
+            df["Skills"] + " " + df["Education"] + " " + df["Sector"]
+        ).str.lower().tolist()
+
+        vectorizer = TfidfVectorizer()
+        vectors = vectorizer.fit_transform(
+            [person_profile] + job_profiles
+        )
+
+        scores = cosine_similarity(
+            vectors[0:1], vectors[1:]
+        ).flatten()
+
+        results = df.copy()
+        results["Match Score"] = scores * 100
+
+        # Filter preferred sector
+        if preferred_sector != "Any Sector":
+            results = results[
+                results["Sector"] == preferred_sector
+            ]
+
+        # Filter expected salary
+        salary_minimum = {
+            "Any Salary": 0,
+            "₹10,000+": 10000,
+            "₹15,000+": 15000,
+            "₹20,000+": 20000
+        }[expected_salary]
+
+        salary_values = {
+            "₹12,000–₹18,000/month": 12000,
+            "₹15,000–₹22,000/month": 15000,
+            "₹13,000–₹20,000/month": 13000,
+            "₹12,000–₹20,000/month": 12000,
+            "₹10,000–₹16,000/month": 10000,
+            "₹10,000–₹15,000/month": 10000,
+            "₹11,000–₹17,000/month": 11000,
+            "₹9,000–₹14,000/month": 9000
+        }
+
+        results = results[
+            results["Salary"].map(salary_values) >= salary_minimum
+        ]
+
+        results = results.sort_values(
+            by="Match Score", ascending=False
+        ).head(5)
+
+        st.divider()
+        st.header("🎯 Recommended Jobs")
+
+        if results.empty:
+            st.info("No matching demo jobs found. Try selecting Any Sector or Any Salary.")
+        else:
+            for _, job in results.iterrows():
+                with st.container(border=True):
+                    st.subheader(job["Job"])
+                    st.write(f"**Sector:** {job['Sector']}")
+                    st.write(f"**Location:** {job['Location']}")
+                    st.write(f"**Salary:** {job['Salary']}")
+                    st.write(f"**ML Skill Match:** {job['Match Score']:.1f}%")
+                    st.progress(float(job["Match Score"]) / 100)
+
+        st.caption(
+            "These are illustrative demo listings, not verified live vacancies. "
+            "Contact employers to confirm availability, eligibility and salary."
+        )
 
 st.divider()
+st.header("🚀 Employment Opportunities")
 
-st.header("🤖 Robotics Employment")
+st.markdown("""
+**Robotics**
+- Agriculture Drone Assistant
+- Agri-Robot Operator
+- Machine Maintenance Assistant
 
-st.write("""
-- Agricultural robot operator
-- Robot maintenance assistant
-- Automated sorting operator
-- Agricultural machinery technician
+**Networking**
+- Rural Network Technician
+- Wi-Fi Installation Assistant
+- Digital Service Centre Operator
+
+**Agriculture and Manufacturing**
+- Food Processing Assistant
+- Sorting and Packaging Operator
+- Dairy Farm Assistant
 """)
 
-st.header("🌐 Networking Employment")
-
-st.write("""
-- Rural network technician
-- Wi-Fi installation assistant
-- Internet service support agent
-- Community digital centre operator
-""")
-
-st.divider()
-
-st.header("🌾 Discover New Rural Jobs")
-
-resource = st.selectbox(
-    "Select your village resource",
-    ["Coconut", "Rice", "Banana", "Dairy", "Agricultural Waste"]
-)
-
-opportunities = {
-    "Coconut": [
-        "Coconut coir manufacturing",
-        "Coconut oil processing",
-        "Coconut waste products"
-    ],
-    "Rice": [
-        "Rice flour production",
-        "Rice packaging",
-        "Rice straw recycling"
-    ],
-    "Banana": [
-        "Banana fibre manufacturing",
-        "Banana chips production",
-        "Banana packaging"
-    ],
-    "Dairy": [
-        "Milk collection centre",
-        "Dairy processing",
-        "Milk delivery services"
-    ],
-    "Agricultural Waste": [
-        "Organic compost production",
-        "Biomass production",
-        "Agricultural waste recycling"
-    ]
-}
-
-if st.button("Discover New Opportunities"):
-    st.success("Potential rural business opportunities")
-    for opportunity in opportunities[resource]:
-        st.write("✅", opportunity)
-
-st.divider()
-
-st.header("📊 Rural Employment Impact")
-
-c1, c2, c3 = st.columns(3)
-
-c1.metric("Job Categories", "9")
-c2.metric("Technology Domains", "3")
-c3.metric("SDG Goal", "01")
-
-st.caption(
-    "RuralRise AI | Empowering rural communities through technology."
+st.info(
+    "RuralRise AI aims to connect rural workers with jobs and help identify "
+    "new employment opportunities in their communities."
 )
